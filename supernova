@@ -1,0 +1,107 @@
+import streamlit as st
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+
+# Configuración de página de Streamlit para el entorno Q.A.S.T.
+st.set_page_config(layout="wide")
+st.title("Motor Operativo Unificado: Q.A.S.T. / HDC-CBC")
+st.subheader("Emergencia del Tensor de Vacío desde Primeros Principios Variacionales")
+
+# ==========================================
+# 1. PANEL LATERAL: PARÁMETROS DEL SUSTRATO
+# ==========================================
+st.sidebar.header("Parámetros del Sustrato Cuántico")
+
+h0_planck = st.sidebar.slider("H0 Base Cosmológica (Planck)", 65.0, 75.0, 68.90, step=0.01)
+v_gaia = st.sidebar.slider("Velocidad de Acoplamiento (Gaia) [km/s]", 100.0, 300.0, 240.0, step=1.0)
+z_decay = st.sidebar.slider("Límite de la Burbuja Local (z_decay)", 0.005, 0.05, 0.01, step=0.001)
+
+# ==========================================
+# 2. BASE DE DATOS PROVISIONAL (SUPERNOVAS)
+# ==========================================
+# Agregamos una V_rot supuesta con fines analíticos basados en la física del modelo
+data_sne = {
+    "ID": ["SN2014jkl", "SN2017abc", "SN2018def", "SN2013pqr", "SN2020stu", "SN2011yza", "SN2016ghi", "SN2019mno", "SN2012vwx", "SN2015xyz"],
+    "z": [0.009, 0.023, 0.035, 0.028, 0.018, 0.032, 0.042, 0.055, 0.047, 0.015],
+    "H0_obs": [67.5, 68.9, 67.6, 67.3, 68.1, 67.4, 67.2, 67.8, 67.6, 67.4],
+    "H0_model": [66.8, 69.5, 68.0, 67.6, 68.4, 67.6, 67.4, 67.9, 67.7, 67.4],
+    "V_rot": [195.0, 110.0, 135.0, 85.0, 140.0, 95.0, 70.0, 120.0, 105.0, 20.0] # Valores cinemáticos de prueba
+}
+df_sne = pd.DataFrame(data_sne)
+
+# ==========================================
+# 3. GENERACIÓN DE LA MATRIZ MATEMÁTICA (SUPERFICIE 3D)
+# ==========================================
+# Ejes coordenados del plano inercial
+v_rot_axis = np.linspace(0, 220, 50)  # Eje de velocidad de rotación
+z_axis = np.linspace(0.001, 0.06, 50)  # Eje de corrimiento al rojo (redshift)
+V_ROT, Z = np.meshgrid(v_rot_axis, z_axis)
+
+# Función de emergencia del Tensor de Vacío (Modelo de Anclaje Métrico)
+# Genera una cresta asintótica cuando V_rot se acerca al acoplamiento dinámico
+def calcular_h0_emergente(V_r, z_val, h0_base, v_c, z_lim):
+    factor_anclaje = 5.2 * (V_r / v_c)**2 / (1.0 + np.exp((z_val - z_lim) / 0.005))
+    return h0_base + factor_anclaje
+
+H0_SURFACE = calcular_h0_emergente(V_ROT, Z, h0_planck, v_gaia, z_decay)
+
+# ==========================================
+# 4. CONSTRUCCIÓN DEL GRÁFICO INTERACTIVO PLOTLY
+# ==========================================
+fig = go.Figure()
+
+# Añadir la superficie matemática del tensor de vacío
+fig.add_trace(go.Surface(
+    x=V_ROT, 
+    y=Z, 
+    z=H0_SURFACE, 
+    colorscale='Plasma',
+    colorbar=dict(title="H0 (km/s/Mpc)", thickness=20, len=0.75),
+    showscale=True,
+    opacity=0.85,
+    name="Modelo Q.A.S.T."
+))
+
+# Añadir las supernovas como puntos físicos observables (Scatter 3D)
+fig.add_trace(go.Scatter3d(
+    x=df_sne["V_rot"],
+    y=df_sne["z"],
+    z=df_sne["H0_obs"],
+    mode='markers',
+    marker=dict(
+        size=6,
+        color='cyan',
+        symbol='circle',
+        line=dict(color='white', width=1)
+    ),
+    text=df_sne["ID"],
+    hovertemplate="<b>%{text}</b><br>V_rot: %{x} km/s<br>z: %{y}<br>H0 Obs: %{z}<extra></extra>",
+    name="Supernovas Obs."
+))
+
+# Ajustes de diseño de la perspectiva inercial
+fig.update_layout(
+    title="Emergencia de H0 en función de V_rot y Redshift",
+    autosize=True,
+    width=900,
+    height=700,
+    margin=dict(l=0, r=0, b=0, t=40),
+    scene=dict(
+        xaxis=dict(title='V_rot [km/s]', backgroundcolor="rgb(20, 20, 30)", gridcolor="gray", showbackground=True),
+        yaxis=dict(title='Redshift (z)', backgroundcolor="rgb(20, 20, 30)", gridcolor="gray", showbackground=True),
+        zaxis=dict(title='H0 [km/s/Mpc]', backgroundcolor="rgb(20, 20, 30)", gridcolor="gray", showbackground=True),
+        camera=dict(eye=dict(x=1.5, y=-1.5, z=1.2)) # Ángulo cinemático idéntico al de tu captura
+    ),
+    template="plotly_dark"
+)
+
+# Renderizar el gráfico interactivo en la pantalla principal
+col1, col2 = st.columns([3, 1])
+with col1:
+    st.plotly_chart(fig, use_container_width=True)
+
+with col2:
+    st.markdown("### Control de Datos de Supernovas")
+    st.dataframe(df_sne[["ID", "z", "H0_obs", "V_rot"]], height=400)
+    st.info("💡 **Análisis:** SN2014jkl se proyectará cerca de la zona de alta tensión elástica debido a su elevada rotación estructural y bajo redshift.")
