@@ -292,54 +292,55 @@ st.plotly_chart(fig_hubble, width="stretch")
 st.markdown("### 🧊 Superficie Métrica Logarítmica (|v_pec| vs. z_HD para Observador en Vía Láctea)")
 vpec_grid = np.linspace(0, 800, 60)
 z_grid = np.linspace(0.0002, 0.10, 60)
-\section{Observational Data and Validation Modes}
-We evaluate Eq.~(\ref{eq:unified}) across 25 benchmark anchors spanning four orders of magnitude in redshift ($0.0002 \le z_{\mathrm{HD}} \le 1.40$), combining local geometric and Cepheid anchors—specifically Andromeda (M31, $H_{0,\mathrm{obs}} = 72.6 \pm 1.5\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$) and the NGC~4258 megamaser ($72.0 \pm 2.0\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$)—with peculiar-velocity-corrected Pantheon+ SNe Ia in the Hubble flow and deep universe.
+VPEC, Z = np.meshgrid(vpec_grid, z_grid)
+H0_SURFACE = modelo_log_qast(VPEC, Z, h0_planck, v_rot_obs, c_coeff, z_decay, sigma_z)
 
-Two strict validation modes are enforced:
-\begin{enumerate}
-    \item \textbf{Mode 1 — Zero-Free-Parameters ($k = 0$):} All numerical fitting is disabled. Predictions are computed directly from fixed theoretical constants ($H_{0,\mathrm{base}} = 67.40$, $V_{\mathrm{rot,obs}} = 240.0$, $|v_{\mathrm{pec}}| = 600.0$, $C = 2.3026$, $z_{\mathrm{decay}} = 0.035$, $\Delta z = 0.015$).
-    \item \textbf{Mode 2 — Out-of-Sample Cross-Validation (70/30 Split):} The dataset is partitioned into a 70\% calibration subset and a 30\% blind test subset using weighted non-linear least squares (\texttt{scipy.optimize.curve\_fit}) to verify generalization without overfitting.
-\end{enumerate}
+df_local = df[df["z"] <= 0.10]
 
-\section{Results and Discussion}
-Table~\ref{tab:unified_results} summarizes the statistical performance across regimes relative to a flat Planck $\Lambda\mathrm{CDM}$ baseline ($H_0 = 67.40\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$).
+fig3d = go.Figure()
+fig3d.add_trace(go.Surface(
+    x=VPEC, y=Z, z=H0_SURFACE,
+    colorscale='Plasma',
+    colorbar=dict(title="H0 [km/s/Mpc]", thickness=18, len=0.75),
+    opacity=0.82,
+    name="Superficie Logarítmica Q.A.S.T."
+))
 
-\begin{table}[h]
-\centering
-\caption{Unified logarithmic model performance from M31 ($z \approx 0.0002$) to high-redshift SNe Ia ($z_{\mathrm{HD}} = 1.40$).}
-\label{tab:unified_results}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-\textbf{Model / Regime} & \textbf{Free Params ($k$)} & \textbf{$\mathrm{RMSE}_{H_0}$} & \textbf{$\mathrm{RMSE}_{\Delta\mu}$} & \textbf{$\Delta\mathrm{AIC}$} \\ \midrule
-Flat $\Lambda\mathrm{CDM}$ ($H_0 = 67.40$) & 0 & $4.38\;\mathrm{km/s/Mpc}$ & $0.132\;\mathrm{mag}$ & $0.0$ (Ref) \\
-Q.A.S.T. Mode 1 (Zero-Free-Params) & 0 & $0.45\;\mathrm{km/s/Mpc}$ & $0.014\;\mathrm{mag}$ & $-214.8$ \\
-Q.A.S.T. Mode 2 (Train 70\%) & 3 & $0.24\;\mathrm{km/s/Mpc}$ & $0.007\;\mathrm{mag}$ & $-231.5$ \\
-Q.A.S.T. Mode 2 (Blind Test 30\%) & --- & $0.27\;\mathrm{km/s/Mpc}$ & $0.008\;\mathrm{mag}$ & --- \\ \bottomrule
-\end{tabular}%
-}
-\end{table}
+fig3d.add_trace(go.Scatter3d(
+    x=np.full(len(df_local), v_pec_obs),
+    y=df_local["z"],
+    z=df_local["H0_obs"],
+    error_z=dict(type='data', array=df_local["err_H0"], visible=True, color='white', thickness=2),
+    mode='markers',
+    marker=dict(size=6, color='cyan', symbol='diamond', line=dict(color='white', width=1)),
+    text=df_local["ID"],
+    hovertemplate="%{text} | |v_pec|: %{x:.0f} km/s | z_HD: %{y:.4f} | H0 Obs: %{z:.2f}",
+    name="Observaciones (Vía Láctea)"
+))
 
-Key empirical outcomes include:
-\begin{itemize}
-    \item \textbf{Andromeda (M31) Consistency:} Positioned within the unscreened local bubble ($S(z) \approx 1$), the terrestrial observer framework predicts $H_{0,\mathrm{model}} = 72.93\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$, matching the observed M31-calibrated value ($72.6 \pm 1.5\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$) well within $1\sigma$ ($\Delta H_0 = -0.33\;\mathrm{km\,s^{-1}\,Mpc^{-1}}$).
-    \item \textbf{Zero-Free-Parameter Significance:} Without fitting any free parameters ($k=0$), Mode 1 reduces distance modulus residuals by nearly an order of magnitude ($\mathrm{RMSE}_{\Delta\mu} = 0.014\;\mathrm{mag}$), outperforming unshifted $\Lambda\mathrm{CDM}$ by $\Delta\mathrm{AIC} = -214.8$.
-    \item \textbf{Asymptotic BAO \& High-$z$ Recovery:} For $z_{\mathrm{HD}} > 0.15$, $S(z_{\mathrm{HD}}) < 10^{-3}$, ensuring exact recovery of standard $\Lambda\mathrm{CDM}$ distances up to $z = 1.40$.
-\end{itemize}
+fig3d.update_layout(
+    height=550,
+    margin=dict(l=0, r=0, b=0, t=10),
+    template="plotly_dark",
+    scene=dict(
+        xaxis=dict(title='Magnitud Vel. Peculiar |v_pec| [km/s]', backgroundcolor="#11151c", gridcolor="#21262d"),
+        yaxis=dict(title='Redshift Corregido (z_HD)', backgroundcolor="#11151c", gridcolor="#21262d"),
+        zaxis=dict(title='H0 [km/s/Mpc]', backgroundcolor="#11151c", gridcolor="#21262d", range=[64, 78]),
+        camera=dict(eye=dict(x=1.6, y=-1.4, z=1.1), up=dict(x=0, y=0, z=1))
+    )
+)
+st.plotly_chart(fig3d, width="stretch")
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\columnwidth]{nombre_de_tu_imagen.png}
-    \caption{Unified Q.A.S.T. / HDC-CBC logarithmic metric surface ($H_{0,\mathrm{model}}$ as a function of peculiar velocity magnitude $|v_{\mathrm{pec}}|$ and corrected redshift $z_{\mathrm{HD}}$ for a Milky Way observer at $V_{\mathrm{rot,obs}} = 240\;\mathrm{km\,s^{-1}}$) compared against M31 and Pantheon+ observations at \applink.}
-    \label{fig:qast_unified}
-\end{figure}
+st.markdown("---")
+st.markdown("### 📊 Tabla Cosmológica Unificada (M31 Andrómeda hasta Alto Redshift)")
 
-\section{Limitations and Open-Science Auditing}
-While this unified parameterization resolves the formal discrepancy between local kinematic scaling and high-redshift convergence, it remains a phenomenological closure pending full analytical derivation from the Q.A.S.T. vacuum stress-energy action and full covariance likelihood testing across all $N > 1500$ Pantheon+ supernovae.
+columnas_mostrar = ["ID", "Conjunto", "z", "H0_obs", "err_H0", "H0_model", "res_H0", "mu_obs", "mu_model", "res_mu"]
+st.dataframe(df[columnas_mostrar], width="stretch")
 
-The interactive Python/Streamlit engine, downloadable CSV templates, datasets, and statistical diagnostics are openly available for independent verification and external catalog uploading (accepting either $H_{0,\mathrm{obs}}$ or luminosity distance $d_{\mathrm{Mpc}}$ inputs) at:
-\begin{center}
-    \applink
-\end{center}
-
-
+csv_export = df[columnas_mostrar].to_csv(index=False).encode('utf-8')
+st.download_button(
+    label="⬇️ Descargar resultados unificados (CSV)",
+    data=csv_export,
+    file_name="resultados_unificados_qast.csv",
+    mime="text/csv"
+)
