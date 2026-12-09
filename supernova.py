@@ -207,3 +207,129 @@ with st.expander("📖 Ecuación Unificada, Invarianza de Lorentz y Andrómeda (
     * **Invarianza de Lorentz y Posición del Observador:** El observador se sitúa en la **Vía Láctea** ($V_{\\text{rot, obs}} = 240\\;\\text{km/s}$, Gaia DR3) desplazándose con magnitud peculiar $|v_{\\text{pec}}| = 600\\;\\text{km/s}$ respecto al CMB. Al depender únicamente de invariantes cinemáticos relativos en valor absoluto, preserva la invariancia de Lorentz.
     * **Validación en Andrómeda (M31):** Para Andrómeda ($z \\approx 0.0002$, dentro de la burbuja local), la ecuación predice $H_{0,\\text{model}} = 72.93\\;\\text{km/s/Mpc}$ frente al valor observado $H_{0,\\text{obs}} = 72.6 \\pm 1.5\\;\\text{km/s/Mpc}$ (desviación de $0.2\\sigma$).
     """)
+        st.latex(r"H_{0,\text{model}}(z_{\text{HD}}) = H_{0,\text{base}} + \left[ C \log_{10}\left(1 + \frac{|v_{\text{pec}}|}{V_{\text{rot, obs}}} \times 100\right) \right] \cdot \left[1 + \exp\left(\frac{z_{\text{HD}} - z_{\text{decay}}}{\Delta z}\right)\right]^{-1}")
+
+df["H0_model"] = np.round(
+    modelo_log_qast(v_pec_obs, df["z"], h0_planck, v_rot_obs, c_coeff, z_decay, sigma_z), 
+    2
+)
+df["d_model_Mpc"] = np.round([distancia_luminosidad_mpc(z, h0) for z, h0 in zip(df["z"], df["H0_model"])], 2)
+df["mu_model"] = np.round(modulo_distancia(df["d_model_Mpc"]), 3)
+
+df["res_H0"] = np.round(df["H0_obs"] - df["H0_model"], 2)
+df["res_mu"] = np.round(df["mu_obs"] - df["mu_model"], 3)
+
+rmse_h0 = np.sqrt(np.mean(df["res_H0"] ** 2))
+rmse_mu = np.sqrt(np.mean(df["res_mu"] ** 2))
+chi2_total = np.sum((df["res_mu"] / df["err_mu"]) ** 2)
+
+k_libres = 0 if modo_eval.startswith("1.") else 3
+chi2_red = chi2_total / max(1, (len(df) - k_libres))
+
+mu_planck = np.array([modulo_distancia(distancia_luminosidad_mpc(z, h0_planck)) for z in df["z"]])
+chi2_planck = np.sum(((df["mu_obs"] - mu_planck) / df["err_mu"]) ** 2)
+aic_qast = chi2_total + 2 * k_libres
+aic_planck = chi2_planck
+
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("RMSE en H0 (M31 a z=1.40)", f"{rmse_h0:.2f} km/s/Mpc")
+col2.metric("RMSE Diagrama Hubble (Δμ)", f"{rmse_mu:.3f} mag")
+col3.metric(f"Chi-Cuadrado Reducido (k={k_libres})", f"{chi2_red:.2f}")
+col4.metric("AIC: Q.A.S.T. vs Planck", f"{aic_qast:.1f} vs {aic_planck:.1f}", delta=f"ΔAIC = {aic_qast - aic_planck:.1f}", delta_color="inverse")
+
+st.markdown("### 🔭 Convergencia Cosmológica: Módulo de Distancia Residual (Δμ = μ_obs - μ_model)")
+
+fig_hubble = go.Figure()
+fig_hubble.add_hline(y=0, line_dash="dash", line_color="#8b949e", annotation_text="Predicción Logarítmica Q.A.S.T.")
+
+z_curva = np.geomspace(0.00015, 1.5, 120)
+mu_qast_ref = np.array([modulo_distancia(distancia_luminosidad_mpc(z, modelo_log_qast(v_pec_obs, z, h0_planck, v_rot_obs, c_coeff, z_decay, sigma_z))) for z in z_curva])
+mu_planck_ref = np.array([modulo_distancia(distancia_luminosidad_mpc(z, h0_planck)) for z in z_curva])
+
+fig_hubble.add_trace(go.Scatter(
+    x=z_curva, y=mu_planck_ref - mu_qast_ref,
+    mode='lines',
+    line=dict(color='#ff7b72', dash='dot', width=2),
+    name="Desviación de Planck Plano (H0=67.4)"
+))
+
+for grupo, color, simbolo in [("Entrenamiento (70%)", "cyan", "diamond"), ("Prueba (30%)", "gold", "circle")]:
+    sub = df[df["Conjunto"] == grupo]
+    fig_hubble.add_trace(go.Scatter(
+        x=sub["z"], y=sub["res_mu"],
+        error_y=dict(type='data', array=sub["err_mu"], visible=True, color=color, thickness=1.5),
+        mode='markers',
+        marker=dict(size=8, color=color, symbol=simbolo, line=dict(color='white', width=1)),
+        text=sub["ID"],
+        hovertemplate="%{text} | z_HD: %{x:.4f} | Δμ: %{y:+.3f} mag",
+        name=grupo
+    ))
+
+fig_hubble.update_layout(
+    height=380,
+    margin=dict(l=20, r=20, b=20, t=20),
+    template="plotly_dark",
+    xaxis=dict(title="Redshift Corregido z_HD (Escala Logarítmica)", type="log", gridcolor="#21262d"),
+    yaxis=dict(title="Residual Módulo de Distancia Δμ [mag]", gridcolor="#21262d"),
+    plot_bgcolor="#11151c",
+    paper_bgcolor="#0e1117",
+    legend=dict(yanchor="bottom", y=0.05, xanchor="right", x=0.98, bgcolor="rgba(22,27,34,0.8)")
+)
+st.plotly_chart(fig_hubble, width="stretch")
+
+st.markdown("### 🧊 Superficie Métrica Logarítmica (|v_pec| vs. z_HD para Observador en Vía Láctea)")
+vpec_grid = np.linspace(0, 800, 60)
+z_grid = np.linspace(0.0002, 0.10, 60)
+VPEC, Z = np.meshgrid(vpec_grid, z_grid)
+H0_SURFACE = modelo_log_qast(VPEC, Z, h0_planck, v_rot_obs, c_coeff, z_decay, sigma_z)
+
+df_local = df[df["z"] <= 0.10]
+
+fig3d = go.Figure()
+fig3d.add_trace(go.Surface(
+    x=VPEC, y=Z, z=H0_SURFACE,
+    colorscale='Plasma',
+    colorbar=dict(title="H0 [km/s/Mpc]", thickness=18, len=0.75),
+    opacity=0.82,
+    name="Superficie Logarítmica Q.A.S.T."
+))
+
+fig3d.add_trace(go.Scatter3d(
+    x=np.full(len(df_local), v_pec_obs),
+    y=df_local["z"],
+    z=df_local["H0_obs"],
+    error_z=dict(type='data', array=df_local["err_H0"], visible=True, color='white', thickness=2),
+    mode='markers',
+    marker=dict(size=6, color='cyan', symbol='diamond', line=dict(color='white', width=1)),
+    text=df_local["ID"],
+    hovertemplate="%{text} | |v_pec|: %{x:.0f} km/s | z_HD: %{y:.4f} | H0 Obs: %{z:.2f}",
+    name="Observaciones (Vía Láctea)"
+))
+
+fig3d.update_layout(
+    height=550,
+    margin=dict(l=0, r=0, b=0, t=10),
+    template="plotly_dark",
+    scene=dict(
+        xaxis=dict(title='Magnitud Vel. Peculiar |v_pec| [km/s]', backgroundcolor="#11151c", gridcolor="#21262d"),
+        yaxis=dict(title='Redshift Corregido (z_HD)', backgroundcolor="#11151c", gridcolor="#21262d"),
+        zaxis=dict(title='H0 [km/s/Mpc]', backgroundcolor="#11151c", gridcolor="#21262d", range=[64, 78]),
+        camera=dict(eye=dict(x=1.6, y=-1.4, z=1.1), up=dict(x=0, y=0, z=1))
+    )
+)
+st.plotly_chart(fig3d, width="stretch")
+
+st.markdown("---")
+st.markdown("### 📊 Tabla Cosmológica Unificada (M31 Andrómeda hasta Alto Redshift)")
+
+columnas_mostrar = ["ID", "Conjunto", "z", "H0_obs", "err_H0", "H0_model", "res_H0", "mu_obs", "mu_model", "res_mu"]
+st.dataframe(df[columnas_mostrar], width="stretch")
+
+csv_export = df[columnas_mostrar].to_csv(index=False).encode('utf-8')
+st.download_button(
+    label="⬇️ Descargar resultados unificados (CSV)",
+    data=csv_export,
+    file_name="resultados_unificados_qast.csv",
+    mime="text/csv"
+)
+
