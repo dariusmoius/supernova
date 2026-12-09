@@ -418,13 +418,13 @@ with st.expander("📖 Ecuación Unificada, Invarianza de Lorentz y Andrómeda (
     """)
     st.latex(r"H_{0,\text{model}}(z_{\text{HD}}) = H_{0,\text{base}} + \left[ C \log_{10}\left(1 + \frac{|v_{\text{pec}}|}{V_{\text{rot, obs}}} \times 100\right) \right] \cdot \left[1 + \exp\left(\frac{z_{\text{HD}} - z_{\text{decay}}}{\Delta z}\right)\right]^{-1}")
 
-=========================================================
+#=========================================================
 
 
-CÁLCULO DE PREDICCIONES Y MÉTRICAS
+#CÁLCULO DE PREDICCIONES Y MÉTRICAS
 
 
-=========================================================
+#=========================================================
 
 df["H0_model"] = np.round(
 modelo_log_qast(v_pec_obs, df["z"], h0_planck, v_rot_obs, c_coeff, z_decay, sigma_z),
@@ -449,13 +449,13 @@ col2.metric("RMSE Diagrama Hubble (Δμ)", f"{rmse_mu:.3f} mag")
 col3.metric(f"Chi-Cuadrado Reducido (k={k_libres})", f"{chi2_red:.2f}")
 col4.metric("AIC: Q.A.S.T. vs Planck", f"{aic_qast:.1f} vs {aic_planck:.1f}", delta=f"ΔAIC = {aic_qast - aic_planck:.1f}", delta_color="inverse")
 
-=========================================================
+#=========================================================
 
 
-VISUALIZACIÓN 1: DIAGRAMA DE HUBBLE RESIDUAL (M31 A ALTO Z)
+#VISUALIZACIÓN 1: DIAGRAMA DE HUBBLE RESIDUAL (M31 A ALTO Z)
 
 
-=========================================================
+#=========================================================
 
 st.markdown("### 🔭 Convergencia Cosmológica: Módulo de Distancia Residual ($\Delta \mu = \mu_{\text{obs}} - \mu_{\text{model}}$)")
 fig_hubble = go.Figure()
