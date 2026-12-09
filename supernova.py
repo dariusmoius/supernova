@@ -207,7 +207,7 @@ with st.expander("📖 Ecuación Unificada, Invarianza de Lorentz y Andrómeda (
     * **Invarianza de Lorentz y Posición del Observador:** El observador se sitúa en la **Vía Láctea** ($V_{\\text{rot, obs}} = 240\\;\\text{km/s}$, Gaia DR3) desplazándose con magnitud peculiar $|v_{\\text{pec}}| = 600\\;\\text{km/s}$ respecto al CMB. Al depender únicamente de invariantes cinemáticos relativos en valor absoluto, preserva la invariancia de Lorentz.
     * **Validación en Andrómeda (M31):** Para Andrómeda ($z \\approx 0.0002$, dentro de la burbuja local), la ecuación predice $H_{0,\\text{model}} = 72.93\\;\\text{km/s/Mpc}$ frente al valor observado $H_{0,\\text{obs}} = 72.6 \\pm 1.5\\;\\text{km/s/Mpc}$ (desviación de $0.2\\sigma$).
     """)
-        st.latex(r"H_{0,\text{model}}(z_{\text{HD}}) = H_{0,\text{base}} + \left[ C \log_{10}\left(1 + \frac{|v_{\text{pec}}|}{V_{\text{rot, obs}}} \times 100\right) \right] \cdot \left[1 + \exp\left(\frac{z_{\text{HD}} - z_{\text{decay}}}{\Delta z}\right)\right]^{-1}")
+st.latex(r"H_{0,\text{model}}(z_{\text{HD}}) = H_{0,\text{base}} + \left[ C \log_{10}\left(1 + \frac{|v_{\text{pec}}|}{V_{\text{rot, obs}}} \times 100\right) \right] \cdot \left[1 + \exp\left(\frac{z_{\text{HD}} - z_{\text{decay}}}{\Delta z}\right)\right]^{-1}")
 
 df["H0_model"] = np.round(
     modelo_log_qast(v_pec_obs, df["z"], h0_planck, v_rot_obs, c_coeff, z_decay, sigma_z), 
