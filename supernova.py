@@ -253,23 +253,20 @@ fig.update_layout(
 
 st.plotly_chart(fig, width="stretch")
 
-
-=========================================================
-
-
-TABLA DE SEGUIMIENTO Y DESCARGA
-
-
-=========================================================
-
+# =========================================================
+# TABLA DE SEGUIMIENTO Y DESCARGA
+# =========================================================
 st.markdown("---")
 st.markdown("### 📊 Tabla Cinemática y Residuales del Modelo")
+
 columnas_mostrar = ["ID", "z", "V_obs [km/s]", "d_Mpc", "V_rot", "H0_obs", "err_H0", "H0_model", "residual"]
 st.dataframe(df[columnas_mostrar], width="stretch")
+
 csv_export = df[columnas_mostrar].to_csv(index=False).encode('utf-8')
 st.download_button(
-label="⬇️ Descargar tabla de resultados (CSV)",
-data=csv_export,
-file_name="resultados_qast.csv",
-mime="text/csv"
+    label="⬇️ Descargar tabla de resultados (CSV)",
+    data=csv_export,
+    file_name="resultados_qast.csv",
+    mime="text/csv"
 )
+
