@@ -82,8 +82,9 @@ modo_eval = st.sidebar.radio(
 )
 if modo_eval.startswith("1."):
     for k, v in TEORIA_PURA.items():
-    st.session_state[k] = v
+        st.session_state[k] = v
     st.sidebar.info("🔒 Cero parámetros libres (k=0). Observador situado en la Vía Láctea (Gaia DR3: 240 km/s).")
+
 
 archivo_csv = st.sidebar.file_uploader(
     "Cargar catálogo propio (CSV opcional)", 
