@@ -221,98 +221,87 @@ name="Superficie Q.A.S.T."
 ))
 df_tr = df.iloc[train_idx]
 fig.add_trace(go.Scatter3d(
-x=df_tr["V_rot"], y=df_tr["z"], z=df_tr["H0_obs"],
-error_z=dict(type='data', array=df_tr["err_H0"], visible=True, color='cyan', thickness=2),
-mode='markers',
-marker=dict(size=6, color='cyan', symbol='diamond', line=dict(color='white', width=1)),
-text=df_tr["ID"],
-hovertemplate="%{text} (Train)
-V_rot: %{x:.1f} km/s
-z_HD: %{y:.4f}
-H0 Obs: %{z:.2f}",
-name="Entrenamiento (70%)"
+    x=df_tr["V_rot"], y=df_tr["z"], z=df_tr["H0_obs"],
+    error_z=dict(type='data', array=df_tr["err_H0"], visible=True, color='cyan', thickness=2),
+    mode='markers',
+    marker=dict(size=6, color='cyan', symbol='diamond', line=dict(color='white', width=1)),
+    text=df_tr["ID"],
+    hovertemplate="%{text} (Train) | V_rot: %{x:.1f} km/s | z_HD: %{y:.4f} | H0 Obs: %{z:.2f}<extra></extra>",
+    name="Entrenamiento (70%)"
 ))
+
 df_te = df.iloc[test_idx]
 fig.add_trace(go.Scatter3d(
-x=df_te["V_rot"], y=df_te["z"], z=df_te["H0_obs"],
-error_z=dict(type='data', array=df_te["err_H0"], visible=True, color='gold', thickness=2),
-mode='markers',
-marker=dict(size=8, color='gold', symbol='circle', line=dict(color='black', width=1)),
-text=df_te["ID"],
-hovertemplate="%{text} (Prueba Oculta)
-V_rot: %{x:.1f} km/s
-z_HD: %{y:.4f}
-H0 Obs: %{z:.2f}",
-name="Prueba Oculta (30%)"
+    x=df_te["V_rot"], y=df_te["z"], z=df_te["H0_obs"],
+    error_z=dict(type='data', array=df_te["err_H0"], visible=True, color='gold', thickness=2),
+    mode='markers',
+    marker=dict(size=8, color='gold', symbol='circle', line=dict(color='black', width=1)),
+    text=df_te["ID"],
+    hovertemplate="%{text} (Prueba Oculta) | V_rot: %{x:.1f} km/s | z_HD: %{y:.4f} | H0 Obs: %{z:.2f}<extra></extra>",
+    name="Prueba Oculta (30%)"
 ))
+
 fig.update_layout(
-autosize=True,
-height=620,
-margin=dict(l=0, r=0, b=0, t=10),
-template="plotly_dark",
-legend=dict(yanchor="top", y=0.98, xanchor="left", x=0.02, bgcolor="rgba(22,27,34,0.8)"),
-scene=dict(
-xaxis=dict(title='Velocidad de Rotación V_rot [km/s]', backgroundcolor="#11151c", gridcolor="#21262d"),
-yaxis=dict(title='Redshift Corregido (z_HD)', backgroundcolor="#11151c", gridcolor="#21262d"),
-zaxis=dict(title='H0 [km/s/Mpc]', backgroundcolor="#11151c", gridcolor="#21262d", range=[z_min_plot, z_max_plot]),
-camera=dict(eye=dict(x=1.6, y=-1.4, z=1.1), up=dict(x=0, y=0, z=1))
+    autosize=True,
+    height=620,
+    margin=dict(l=0, r=0, b=0, t=10),
+    template="plotly_dark",
+    legend=dict(yanchor="top", y=0.98, xanchor="left", x=0.02, bgcolor="rgba(22,27,34,0.8)"),
+    scene=dict(
+        xaxis=dict(title='Velocidad de Rotación V_rot [km/s]', backgroundcolor="#11151c", gridcolor="#21262d"),
+        yaxis=dict(title='Redshift Corregido (z_HD)', backgroundcolor="#11151c", gridcolor="#21262d"),
+        zaxis=dict(title='H0 [km/s/Mpc]', backgroundcolor="#11151c", gridcolor="#21262d", range=[z_min_plot, z_max_plot]),
+        camera=dict(eye=dict(x=1.6, y=-1.4, z=1.1), up=dict(x=0, y=0, z=1))
+    )
 )
-)
+
 st.plotly_chart(fig, width="stretch")
 
-=========================================================
-
-
-GRÁFICO 2D DE RESIDUALES VS REDSHIFT (DIAGNÓSTICO DE SESGO)
-
-
-=========================================================
-
-st.markdown("### 📉 Diagnóstico de Residuales ($H_{0,\text{obs}} - H_{0,\text{model}}$)")
+# =========================================================
+# GRÁFICO 2D DE RESIDUALES VS REDSHIFT (DIAGNÓSTICO DE SESGO)
+# =========================================================
+st.markdown("### 📉 Diagnóstico de Residuales (H0_obs - H0_model)")
 fig_res = go.Figure()
+
 fig_res.add_hline(y=0, line_dash="dash", line_color="#8b949e")
+
 for grupo, color, simbolo in [("Entrenamiento (70%)", "cyan", "diamond"), ("Prueba (30%)", "gold", "circle")]:
-sub = df[df["Conjunto"] == grupo]
-fig_res.add_trace(go.Scatter(
-x=sub["z"], y=sub["residual"],
-error_y=dict(type='data', array=sub["err_H0"], visible=True, thickness=1.5),
-mode='markers',
-marker=dict(size=9, color=color, symbol=simbolo, line=dict(color='white', width=1)),
-text=sub["ID"],
-hovertemplate="%{text}
-z_HD: %{x:.4f}
-Residual: %{y:+.2f} km/s/Mpc",
-name=grupo
-))
+    sub = df[df["Conjunto"] == grupo]
+    fig_res.add_trace(go.Scatter(
+        x=sub["z"], y=sub["residual"],
+        error_y=dict(type='data', array=sub["err_H0"], visible=True, thickness=1.5),
+        mode='markers',
+        marker=dict(size=9, color=color, symbol=simbolo, line=dict(color='white', width=1)),
+        text=sub["ID"],
+        hovertemplate="%{text} | z_HD: %{x:.4f} | Residual: %{y:+.2f} km/s/Mpc<extra></extra>",
+        name=grupo
+    ))
+
 fig_res.update_layout(
-height=300,
-margin=dict(l=20, r=20, b=20, t=20),
-template="plotly_dark",
-xaxis_title="Redshift Corregido por Velocidad Peculiar (z_HD)",
-yaxis_title="Residual [km/s/Mpc]",
-plot_bgcolor="#11151c",
-paper_bgcolor="#0e1117"
+    height=300,
+    margin=dict(l=20, r=20, b=20, t=20),
+    template="plotly_dark",
+    xaxis_title="Redshift Corregido por Velocidad Peculiar (z_HD)",
+    yaxis_title="Residual [km/s/Mpc]",
+    plot_bgcolor="#11151c",
+    paper_bgcolor="#0e1117"
 )
 st.plotly_chart(fig_res, width="stretch")
 
-=========================================================
-
-
-TABLA DE SEGUIMIENTO Y DESCARGA
-
-
-=========================================================
-
+# =========================================================
+# TABLA DE SEGUIMIENTO Y DESCARGA
+# =========================================================
 st.markdown("---")
 st.markdown("### 📊 Tabla Cinemática y Resultados por Conjunto")
+
 df_tabla = df.rename(columns={"z": "z_HD (corr)"})
 columnas_mostrar = ["ID", "Conjunto", "z_HD (corr)", "V_cosmo [km/s]", "d_Mpc", "V_rot", "H0_obs", "err_H0", "H0_model", "residual"]
 st.dataframe(df_tabla[columnas_mostrar], width="stretch")
+
 csv_export = df_tabla[columnas_mostrar].to_csv(index=False).encode('utf-8')
 st.download_button(
-label="⬇️ Descargar tabla completa con validación (CSV)",
-data=csv_export,
-file_name="resultados_validacion_qast.csv",
-mime="text/csv"
+    label="⬇️ Descargar tabla completa con validación (CSV)",
+    data=csv_export,
+    file_name="resultados_validacion_qast.csv",
+    mime="text/csv"
 )
-
