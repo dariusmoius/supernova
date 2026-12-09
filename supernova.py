@@ -80,18 +80,19 @@ modo_eval = st.sidebar.radio(
     ],
     help="El Modo 1 fija las constantes exactas del paper covariante (k = 0 parámetros ajustados)."
 )
-
 if modo_eval.startswith("1."):
     for k, v in TEORIA_PURA.items():
-    st.session_state[k] = v
+        st.session_state[k] = v
     st.sidebar.info("🔒 Cero parámetros libres (k=0). Observador situado en la Vía Láctea (Gaia DR3: 240 km/s).")
-    archivo_csv = st.sidebar.file_uploader(
+
+archivo_csv = st.sidebar.file_uploader(
     "Cargar catálogo propio (CSV opcional)", 
     type=["csv"],
     help="Columnas aceptadas: ID, z y (H0_obs o d_Mpc). Opcional: err_H0"
 )
 
 plantilla_csv = "ID,z,d_Mpc,H0_obs,err_H0\nSN-Ejemplo-1,0.0150,61.2,73.48,1.5\nSN-Ejemplo-2,0.5000,2908.2,67.42,1.4\n"
+
 st.sidebar.download_button(
     label="📄 Descargar plantilla CSV",
     data=plantilla_csv.encode("utf-8"),
