@@ -491,69 +491,65 @@ paper_bgcolor="#0e1117",
 legend=dict(yanchor="bottom", y=0.05, xanchor="right", x=0.98, bgcolor="rgba(22,27,34,0.8)")
 )
 st.plotly_chart(fig_hubble, width="stretch")
-
-=========================================================
-
-
-VISUALIZACIÓN 2: SUPERFICIE 3D DE PERSPECTIVA CINEMÁTICA
-
-
-=========================================================
-
-st.markdown("### 🧊 Superficie Métrica Logarítmica ($|v_{\text{pec}}|$ vs. $z_{\text{HD}}$ para Observador en Vía Láctea)")
+# =========================================================
+# VISUALIZACIÓN 2: SUPERFICIE 3D DE PERSPECTIVA CINEMÁTICA
+# =========================================================
+st.markdown("### 🧊 Superficie Métrica Logarítmica ($|v_{\\text{pec}}|$ vs. $z_{\\text{HD}}$ para Observador en Vía Láctea)")
 vpec_grid = np.linspace(0, 800, 60)
 z_grid = np.linspace(0.0002, 0.10, 60)
 VPEC, Z = np.meshgrid(vpec_grid, z_grid)
 H0_SURFACE = modelo_log_qast(VPEC, Z, h0_planck, v_rot_obs, c_coeff, z_decay, sigma_z)
+
 df_local = df[df["z"] <= 0.10]
+
 fig3d = go.Figure()
 fig3d.add_trace(go.Surface(
-x=VPEC, y=Z, z=H0_SURFACE,
-colorscale='Plasma',
-colorbar=dict(title="H0 [km/s/Mpc]", thickness=18, len=0.75),
-opacity=0.82,
-name="Superficie Logarítmica Q.A.S.T."
+    x=VPEC, y=Z, z=H0_SURFACE,
+    colorscale='Plasma',
+    colorbar=dict(title="H0 [km/s/Mpc]", thickness=18, len=0.75),
+    opacity=0.82,
+    name="Superficie Logarítmica Q.A.S.T."
 ))
+
 fig3d.add_trace(go.Scatter3d(
-x=np.full(len(df_local), v_pec_obs),
-y=df_local["z"],
-z=df_local["H0_obs"],
-error_z=dict(type='data', array=df_local["err_H0"], visible=True, color='white', thickness=2),
-mode='markers',
-marker=dict(size=6, color='cyan', symbol='diamond', line=dict(color='white', width=1)),
-text=df_local["ID"],
-hovertemplate="%{text} | |v_pec|: %{x:.0f} km/s | z_HD: %{y:.4f} | H0 Obs: %{z:.2f}",
-name="Observaciones (Vía Láctea)"
+    x=np.full(len(df_local), v_pec_obs),
+    y=df_local["z"],
+    z=df_local["H0_obs"],
+    error_z=dict(type='data', array=df_local["err_H0"], visible=True, color='white', thickness=2),
+    mode='markers',
+    marker=dict(size=6, color='cyan', symbol='diamond', line=dict(color='white', width=1)),
+    text=df_local["ID"],
+    hovertemplate="%{text} | |v_pec|: %{x:.0f} km/s | z_HD: %{y:.4f} | H0 Obs: %{z:.2f}",
+    name="Observaciones (Vía Láctea)"
 ))
+
 fig3d.update_layout(
-height=550,
-margin=dict(l=0, r=0, b=0, t=10),
-template="plotly_dark",
-scene=dict(
-xaxis=dict(title='Magnitud Vel. Peculiar |v_pec| [km/s]', backgroundcolor="#11151c", gridcolor="#21262d"),
-yaxis=dict(title='Redshift Corregido (z_HD)', backgroundcolor="#11151c", gridcolor="#21262d"),
-zaxis=dict(title='H0 [km/s/Mpc]', backgroundcolor="#11151c", gridcolor="#21262d", range=[65, 76]),
-camera=dict(eye=dict(x=1.6, y=-1.4, z=1.1), up=dict(x=0, y=0, z=1))
-)
+    height=550,
+    margin=dict(l=0, r=0, b=0, t=10),
+    template="plotly_dark",
+    scene=dict(
+        xaxis=dict(title='Magnitud Vel. Peculiar |v_pec| [km/s]', backgroundcolor="#11151c", gridcolor="#21262d"),
+        yaxis=dict(title='Redshift Corregido (z_HD)', backgroundcolor="#11151c", gridcolor="#21262d"),
+        zaxis=dict(title='H0 [km/s/Mpc]', backgroundcolor="#11151c", gridcolor="#21262d", range=[64, 78]),
+        camera=dict(eye=dict(x=1.6, y=-1.4, z=1.1), up=dict(x=0, y=0, z=1))
+    )
 )
 st.plotly_chart(fig3d, width="stretch")
 
-=========================================================
-
-
-TABLA COMPLETA DE RESULTADOS
-
-
-=========================================================
-
+# =========================================================
+# TABLA COMPLETA DE RESULTADOS
+# =========================================================
 st.markdown("---")
 st.markdown("### 📊 Tabla Cosmológica Unificada (M31 Andrómeda hasta Alto Redshift)")
+
 columnas_mostrar = ["ID", "Conjunto", "z", "H0_obs", "err_H0", "H0_model", "res_H0", "mu_obs", "mu_model", "res_mu"]
 st.dataframe(df[columnas_mostrar], width="stretch")
+
 csv_export = df[columnas_mostrar].to_csv(index=False).encode('utf-8')
 st.download_button(
-label="⬇️ Descargar resultados unificados (CSV)",
-data=csv_export,
-file_name="resultados_unificados_qast.csv",
-mime="text/csv"
+    label="⬇️ Descargar resultados unificados (CSV)",
+    data=csv_export,
+    file_name="resultados_unificados_qast.csv",
+    mime="text/csv"
 )
+
