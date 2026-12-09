@@ -470,16 +470,17 @@ line=dict(color='#ff7b72', dash='dot', width=2),
 name="Desviación de Planck Plano (H0=67.4)"
 ))
 for grupo, color, simbolo in [("Entrenamiento (70%)", "cyan", "diamond"), ("Prueba (30%)", "gold", "circle")]:
-sub = df[df["Conjunto"] == grupo]
-fig_hubble.add_trace(go.Scatter(
-x=sub["z"], y=sub["res_mu"],
-error_y=dict(type='data', array=sub["err_mu"], visible=True, color=color, thickness=1.5),
-mode='markers',
-marker=dict(size=8, color=color, symbol=simbolo, line=dict(color='white', width=1)),
-text=sub["ID"],
-hovertemplate="%{text} | z_HD: %{x:.4f} | Δμ: %{y:+.3f} mag",
-name=grupo
-))
+    sub = df[df["Conjunto"] == grupo]
+    fig_hubble.add_trace(go.Scatter(
+        x=sub["z"], y=sub["res_mu"],
+        error_y=dict(type='data', array=sub["err_mu"], visible=True, color=color, thickness=1.5),
+        mode='markers',
+        marker=dict(size=8, color=color, symbol=simbolo, line=dict(color='white', width=1)),
+        text=sub["ID"],
+        hovertemplate="%{text} | z_HD: %{x:.4f} | Δμ: %{y:+.3f} mag",
+        name=grupo
+    ))
+
 fig_hubble.update_layout(
 height=380,
 margin=dict(l=20, r=20, b=20, t=20),
