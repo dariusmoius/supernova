@@ -212,7 +212,7 @@ c_coeff = st.sidebar.slider("Coeficiente Logarítmico C (ln 10 ≈ 2.3026)", 1.0
 z_decay = st.sidebar.slider("Redshift de Apantallamiento (z_decay)", 0.005, 0.08, step=0.001, key="z_decay", disabled=deshabilitado)
 sigma_z = st.sidebar.slider("Ancho de Transición (Δz)", 0.002, 0.04, step=0.001, key="sigma_z", disabled=deshabilitado)
 
-st.title("🌌 Motor Operativo Unificado: Q.A.S.T. / HDC-CBC")
+st.title("🌌 Motor Operativo Unificado: Q.A.S.T. ")
 st.subheader("Formalismo Logarítmico Covariante con Apantallamiento Cosmológico")
 
 with st.expander("📖 Ecuación Unificada, Invarianza de Lorentz y Andrómeda (M31)", expanded=False):
